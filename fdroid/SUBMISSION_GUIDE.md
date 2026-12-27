@@ -4,8 +4,8 @@
 
 IzzyOnDroid 直接从 `cmosakg/c-link` 的 GitHub Releases 拉取由 GitHub Actions 自动编译并签名的 APK 以及 `fastlane/metadata/android/` 商店文案与图标。
 
-1. 打开 IzzyOnDroid 收录工单页：
-   https://gitlab.com/IzzyOnDroid/repo/-/issues/new?issuable_template=app_submission
+1. 打开 IzzyOnDroid 官方 Codeberg 收录工单页（纯邮箱注册，**无需验证手机号**）：
+   https://codeberg.org/IzzyOnDroid/repodata/issues/new
 2. 标题填写：
    `[App Submission] C-Link (com.clink.car)`
 3. 正文直接粘贴：
