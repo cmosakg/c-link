@@ -1,0 +1,4 @@
+• Redesigned Network & Vehicle Diagnostics with live 5-node link topology strip
+• 9-layer rootless forensic report: 5G/4G cell & neighbors, GPS anchor, VPN/Proxy/DoT, Wi-Fi interference, egress ISP, DNS A/AAAA, TLS cert & clock skew, 6-hop trace & MTU
+• Opt-in diagnostic report cloud upload (WebDAV/S3/GitHub/Custom HTTP) and Webhook push
+• Raw-socket Captive Portal 204 check (cleartext-safe) & TCP 443 fallback for vehicle hotspots

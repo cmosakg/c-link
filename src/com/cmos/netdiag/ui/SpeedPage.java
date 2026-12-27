@@ -25,7 +25,8 @@ import java.util.Locale;
 /**
  * 带宽测速页：支持「iperf3 专测」与「HTTP 测速」双板块切换。
  *
- * iperf3 支持自定义主机/端口、上下行方向、时长与并行流数，内置随时中止能力。
+ * iperf3 默认预置 自定义 iperf3 服务器（与路测同源），支持自定义主机/端口、
+ * 上下行方向、时长与并行流数，内置随时中止能力。
  */
 public class SpeedPage extends Page {
 
@@ -389,7 +390,7 @@ public class SpeedPage extends Page {
         });
     }
 
-    /** 多台设备共用同一 iperf3 服务器时遇「服务器正忙」自动等 3 秒重试（最多 2 次） */
+    /** 多台设备共用 自定义 iperf3 服务器 时遇「服务器正忙」自动等 3 秒重试（最多 2 次） */
     private Iperf.Result runIperfWithBusyRetry(String host, int port, boolean reverse,
                                                int dur, int par, String dirLabel) {
         Iperf.Result r = null;

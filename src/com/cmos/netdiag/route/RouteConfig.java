@@ -65,6 +65,8 @@ public final class RouteConfig {
 
     /** 采集结束后把 CSV 传到云端 */
     public boolean syncEnabled = !com.cmos.netdiag.core.Channel.PLAY_STORE;
+    /** 诊断报告完成后是否自动上传云端（默认关闭，由用户每次自主选择或手动开启） */
+    public boolean diagAutoUpload = false;
     /** 同步方式：CUSTOM（自建服务） / WEBDAV（坚果云/NAS/AList） / S3（OSS/COS/R2/MinIO） / GITHUB */
     public String syncType = com.cmos.netdiag.core.Channel.PLAY_STORE ? SYNC_WEBDAV : SYNC_CUSTOM;
     /** 自建接收端完整 URL，允许只填 IP，保存时补全 */
@@ -130,6 +132,7 @@ public final class RouteConfig {
                 }
             }
             c.syncEnabled = sp.getBoolean("syncEnabled", c.syncEnabled);
+            c.diagAutoUpload = sp.getBoolean("diagAutoUpload", c.diagAutoUpload);
             c.syncType = sp.getString("syncType", c.syncType);
             c.syncUrl = sp.getString("syncUrl", c.syncUrl);
             c.syncToken = sp.getString("syncToken", c.syncToken);
@@ -179,6 +182,7 @@ public final class RouteConfig {
             }
             e.putString("recentTags", rtb.toString());
             e.putBoolean("syncEnabled", syncEnabled);
+            e.putBoolean("diagAutoUpload", diagAutoUpload);
             e.putString("syncType", syncType);
             e.putString("syncUrl", syncUrl);
             e.putString("syncToken", syncToken);

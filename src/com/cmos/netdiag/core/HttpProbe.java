@@ -96,6 +96,98 @@ public final class HttpProbe {
         return pt;
     }
 
+    /**
+     * 原生 TCP Socket 版 Portal 204 检测：
+     * 即使应用清单启用了 usesCleartextTraffic="false"（FOSS / Play 合规构建），
+     * 也能通过标准 TCP 80 探测是否被公共 Wi-Fi 劫持到认证页，不会误触发明文流量异常。
+     */
+    public static Portal detectCaptiveRaw(String host, String path, int timeoutMs) {
+        Portal pt = new Portal();
+        java.net.Socket sock = null;
+        long t0 = System.nanoTime();
+        try {
+            sock = new java.net.Socket();
+            sock.connect(new java.net.InetSocketAddress(host, 80), timeoutMs);
+            sock.setSoTimeout(timeoutMs);
+            String req = "GET " + path + " HTTP/1.1\r\n"
+                    + "Host: " + host + "\r\n"
+                    + "User-Agent: C-Link/2.5\r\n"
+                    + "Connection: close\r\n\r\n";
+            java.io.OutputStream out = sock.getOutputStream();
+            out.write(req.getBytes("US-ASCII"));
+            out.flush();
+
+            InputStream in = sock.getInputStream();
+            byte[] buf = new byte[4096];
+            int total = 0, n;
+            while (total < buf.length && (n = in.read(buf, total, buf.length - total)) > 0) {
+                total += n;
+                if (total >= 2048) break;
+            }
+            pt.ttfbMs = (System.nanoTime() - t0) / 1e6;
+            if (total <= 0) {
+                pt.reachable = false;
+                pt.detail = "无响应";
+                return pt;
+            }
+            String resp = new String(buf, 0, total, "UTF-8");
+            int sep = resp.indexOf("\r\n\r\n");
+            String head = sep >= 0 ? resp.substring(0, sep) : resp;
+            String body = sep >= 0 ? resp.substring(sep + 4).trim() : "";
+            String[] lines = head.split("\r\n");
+            if (lines.length == 0 || !lines[0].startsWith("HTTP/")) {
+                pt.reachable = false;
+                pt.detail = "响应异常";
+                return pt;
+            }
+            String[] parts = lines[0].split(" ");
+            if (parts.length >= 2) {
+                try { pt.code = Integer.parseInt(parts[1].trim()); } catch (Throwable ignore) {}
+            }
+            String loc = "";
+            for (int i = 1; i < lines.length; i++) {
+                int c = lines[i].indexOf(':');
+                if (c > 0 && "location".equalsIgnoreCase(lines[i].substring(0, c).trim())) {
+                    loc = lines[i].substring(c + 1).trim();
+                    break;
+                }
+            }
+            pt.finalUrl = loc;
+            pt.reachable = pt.code > 0;
+            pt.captive = pt.reachable && (pt.code != 204 || !loc.isEmpty() || !body.isEmpty());
+            pt.detail = pt.summary();
+            return pt;
+        } catch (Throwable e) {
+            pt.reachable = false;
+            pt.captive = false;
+            pt.detail = e.getClass().getSimpleName();
+            return pt;
+        } finally {
+            if (sock != null) try { sock.close(); } catch (Throwable ignore) {}
+        }
+    }
+
+    /** 解析 HTTP Date 响应头，返回「本机时间 - 服务器时间」的秒数偏差；解析失败返回 Long.MIN_VALUE */
+    public static long clockSkewSec(String dateHeader) {
+        if (dateHeader == null || dateHeader.trim().isEmpty()) return Long.MIN_VALUE;
+        String[] fmts = {
+                "EEE, dd MMM yyyy HH:mm:ss zzz",
+                "EEEE, dd-MMM-yy HH:mm:ss zzz"
+        };
+        for (String f : fmts) {
+            try {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(f, Locale.US);
+                sdf.setTimeZone(java.util.TimeZone.getTimeZone("GMT"));
+                java.util.Date d = sdf.parse(dateHeader.trim());
+                if (d != null) {
+                    return Math.round((System.currentTimeMillis() - d.getTime()) / 1000.0);
+                }
+            } catch (Throwable ignore) {
+            }
+        }
+        return Long.MIN_VALUE;
+    }
+
     public static Result probe(String rawUrl, int timeoutMs, boolean readBody) {
         Result r = new Result();
         r.url = rawUrl;

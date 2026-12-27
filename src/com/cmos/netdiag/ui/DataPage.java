@@ -415,6 +415,23 @@ public final class DataPage extends Page {
         syncBox.addView(swRow);
         syncBox.addView(Ui.divider(act));
 
+        LinearLayout dRow = new LinearLayout(act);
+        dRow.setOrientation(LinearLayout.HORIZONTAL);
+        dRow.setGravity(Gravity.CENTER_VERTICAL);
+        dRow.setPadding(0, Ui.dp(act, 5), 0, Ui.dp(act, 5));
+        TextView dk = Ui.text(act, "诊断报告自动上云", 13.5f, Ui.TEXT);
+        dk.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        FrameLayout dSw = Ui.toggleSwitch(act, cfg.diagAutoUpload);
+        dRow.addView(dk);
+        dRow.addView(dSw);
+        dRow.setOnClickListener(v -> {
+            cfg.diagAutoUpload = !cfg.diagAutoUpload;
+            cfg.save(act);
+            Ui.setToggleChecked(dSw, cfg.diagAutoUpload);
+        });
+        syncBox.addView(dRow);
+        syncBox.addView(Ui.divider(act));
+
         // 同步方式选择器（自建服务 / WebDAV / S3 对象存储 / GitHub 仓库）
         settingRowAccent("同步方式", cfg.syncTypeLabel() + " ›", this::pickSyncType, true);
 

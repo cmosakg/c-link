@@ -114,7 +114,8 @@ public final class CloudSyncProviders {
             c.setDoOutput(true);
             c.setUseCaches(false);
             c.setRequestProperty("User-Agent", "C-Link/2.4");
-            c.setRequestProperty("Content-Type", "text/csv; charset=utf-8");
+            c.setRequestProperty("Content-Type",
+                    file.getName().endsWith(".txt") ? "text/plain; charset=utf-8" : "text/csv; charset=utf-8");
             c.setRequestProperty("Connection", "close");
             if (!auth.isEmpty()) c.setRequestProperty("Authorization", auth);
             long len = file.length();
@@ -194,7 +195,8 @@ public final class CloudSyncProviders {
         try {
             byte[] payload = readFileBytes(file);
             String key = joinPrefix(prefix, devId + "/" + month + "/" + file.getName());
-            return s3SignedRequest("PUT", endpoint, region, bucket, key, ak, sk, payload, "text/csv; charset=utf-8");
+            String ctype = file.getName().endsWith(".txt") ? "text/plain; charset=utf-8" : "text/csv; charset=utf-8";
+            return s3SignedRequest("PUT", endpoint, region, bucket, key, ak, sk, payload, ctype);
         } catch (Throwable t) {
             return new OpResult(false, shortErr(t));
         }

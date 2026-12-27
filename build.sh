@@ -5,8 +5,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP_ID="${APP_ID:-com.clink.car}"
-VER_CODE="${VER_CODE:-28}"
-VER_NAME="${VER_NAME:-2.4.0}"
+VER_CODE="${VER_CODE:-29}"
+VER_NAME="${VER_NAME:-2.5.0}"
 MIN_SDK="${MIN_SDK:-30}"
 TARGET_SDK="${TARGET_SDK:-36}"
 OUT="$ROOT/build"

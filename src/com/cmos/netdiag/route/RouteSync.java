@@ -239,6 +239,41 @@ public final class RouteSync {
         void onResult(boolean ok, String msg);
     }
 
+    /**
+     * 按需上传单份报告文件（如诊断报告 diag_*.txt / car_*.txt）至当前配置的云端通道。
+     * 不受路测自动同步开关限制，只要用户已配置好对应云端通道即可手动上传。
+     */
+    public static void uploadSingleFileAsync(Context ctx, final File file, final TestCb cb) {
+        final Context app = ctx.getApplicationContext();
+        final RouteConfig cfg = RouteConfig.load(app);
+        if (!com.cmos.netdiag.core.License.local(app).active) {
+            if (cb != null) cb.onResult(false, "未激活授权，无法上传");
+            return;
+        }
+        if (file == null || !file.isFile() || file.length() <= 0) {
+            if (cb != null) cb.onResult(false, "报告文件为空");
+            return;
+        }
+        if (!cfg.isSyncConfigured()) {
+            if (cb != null) cb.onResult(false, "请先在「数据 → 保活与设置」配置 " + cfg.syncTypeLabel());
+            return;
+        }
+        Thread t = new Thread(() -> {
+            boolean ok = false;
+            String msg;
+            try {
+                ok = upload(app, file, cfg);
+                msg = ok ? ("已上传至 " + cfg.syncTypeLabel() + "（" + file.getName() + "）")
+                        : (lastError.isEmpty() ? "上传失败" : lastError);
+            } catch (Throwable e) {
+                msg = e.getClass().getSimpleName();
+            }
+            if (cb != null) cb.onResult(ok, msg);
+        }, "diag-upload");
+        t.setDaemon(true);
+        t.start();
+    }
+
     /** 测试当前选中的云端同步通道连通性 */
     public static void testConnectionAsync(Context ctx, TestCb cb) {
         final RouteConfig cfg = RouteConfig.load(ctx.getApplicationContext());
@@ -320,7 +355,9 @@ public final class RouteSync {
             c.setReadTimeout(READ_TIMEOUT_MS);
             c.setDoOutput(true);
             c.setUseCaches(false);
-            c.setRequestProperty("Content-Type", "text/csv; charset=utf-8");
+            String ctype = f.getName().endsWith(".txt")
+                    ? "text/plain; charset=utf-8" : "text/csv; charset=utf-8";
+            c.setRequestProperty("Content-Type", ctype);
             c.setRequestProperty("X-Token", token == null ? "" : token);
             c.setRequestProperty("X-Device", device);
             // X-Name 始终是原始文件名，服务端解压后按这个名字落盘
