@@ -1,0 +1,31 @@
+Categories:
+  - Connectivity
+  - Internet
+  - System
+License: GPL-3.0-only
+AuthorName: cmosakg
+SourceCode: https://github.com/cmosakg/c-link
+IssueTracker: https://github.com/cmosakg/c-link/issues
+Changelog: https://github.com/cmosakg/c-link/releases
+
+AutoName: C-Link
+
+RepoType: git
+Repo: https://github.com/cmosakg/c-link.git
+
+Builds:
+  - versionName: 2.4.0
+    versionCode: 28
+    commit: v2.4.0
+    output: build/clink-v2.4.0-unsigned.apk
+    srclibs:
+      - iperf3@3.17.1
+    ndk: r27c
+    build:
+      - IPERF3_SRC=$$iperf3$$ ABIS="arm64-v8a armeabi-v7a" bash scripts/build_iperf3.sh
+      - VER_NAME=2.4.0 VER_CODE=28 UNSIGNED=1 bash build.sh
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 2.4.0
+CurrentVersionCode: 28

@@ -1,0 +1,10 @@
+C-Link is a lightweight, zero-dependency connected-car and 5G/Wi-Fi network diagnostic & drive-test toolkit for Android.
+
+Key features:
+• 5G NR / 4G LTE Radio Monitor: 1 Hz live serving cell metrics (RSRP, RSRQ, SINR, PCI, TAC, ARFCN, Band, gNB/eNB, TA distance), 60-second RSRP curve, sorted neighbor cells with delta, and automatic handover log.
+• Vehicle Hotspot Carrier-Switch Outage Test: 200 ms pipelined dual-probe monitor bound to the vehicle Wi-Fi link to measure exact outage duration during eSIM / multi-carrier switches, with before/after ISP detection and per-direction statistics.
+• Drive-Test Logging & Summary: Foreground-service logging of cellular signal, GPS track, ICMP ping, and optional iperf3 throughput to CSV with automated severity reports.
+• Network Toolbox: Built-in iperf3 & HTTPS speed test, Wi-Fi channel scanner, Ping, multi-DNS comparison, Traceroute, TCP Port Scan, HTTP/TLS timing, and local network stack / MTU probe.
+• Local-First & User-Owned Cloud Sync: All logs stay on-device by default. Optionally back up to your own WebDAV (Nextcloud/NAS/AList), S3-compatible storage (S3/R2/MinIO/OSS/COS), GitHub repo, custom HTTP server, or Webhook bots.
+
+100% open source (GPL-3.0). No ads, no trackers, no third-party SDKs, no Google Play Services.

@@ -1,0 +1,5 @@
+• Initial open-source release (GPL-3.0)
+• 5G/4G live cell monitor, neighbor list & handover log
+• Vehicle hotspot carrier-switch outage test with 200 ms pipelined probes
+• Multi-protocol opt-in cloud sync: WebDAV, S3, GitHub Repo & Webhooks
+• Built-in iperf3 (compiled from upstream esnet/iperf source) & HTTPS speed test
